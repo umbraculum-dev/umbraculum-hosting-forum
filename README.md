@@ -4,23 +4,26 @@ Operator repo for **`forum.umbraculum.dev`** — Discourse on a dedicated Contab
 
 **Start here** if you maintain the forum VM. Do not use umbraculum-dev `docker-compose.yml` for Discourse.
 
-## Quick start (VPS)
+## Quick start (fresh VPS)
+
+As **root** — git must be installed before you can clone (one-time):
 
 ```bash
-git clone --recurse-submodules git@github.com:umbraculum-dev/umbraculum-hosting-forum.git /opt/umbraculum-hosting-forum
+apt-get update && apt-get install -y git
+git clone --recurse-submodules https://github.com/umbraculum-dev/umbraculum-hosting-forum.git /opt/umbraculum-hosting-forum
 cd /opt/umbraculum-hosting-forum
-bin/harden          # UFW, fail2ban, unattended-upgrades (as root)
-# DNS: forum A → VPS IPv4 (grey cloud) — see docs/OPERATOR.md
-# Then: discourse-setup per docs/OPERATOR.md
+bin/bootstrap
 ```
 
-Day to day: `bin/pull` then follow [`docs/OPERATOR.md`](docs/OPERATOR.md) / [`docs/MAINTENANCE.md`](docs/MAINTENANCE.md).
+Then follow [`docs/OPERATOR.md`](docs/OPERATOR.md): grey-cloud DNS → `./discourse-setup` at `/var/discourse`.
+
+Day to day: `bin/pull`. Re-run security only: `bin/harden`. Full prereqs + security: `bin/bootstrap`.
 
 ## Submodule
 
 | Path | Repo |
 |------|------|
-| `common/` | [umbraculum-hosting-common](https://github.com/umbraculum-dev/umbraculum-hosting-common) — shared hardening |
+| `common/` | [umbraculum-hosting-common](https://github.com/umbraculum-dev/umbraculum-hosting-common) — shared bootstrap + hardening |
 
 Always use **`bin/pull`**, not raw `git pull` alone (so `common/` stays in sync).
 
@@ -33,7 +36,7 @@ Categories, pinned topics, §6 anti-verticality Discourse settings, flip-day:
 
 ## Local laptop layout
 
-Sibling clones under `/home/rf/dkprojects/rfapps/umbraculum-hosting/` (see production-hosts doc above).
+Sibling clones under `/home/rf/dkprojects/rfapps/umbraculum-hosting/` (see production-hosts doc above). Laptop clones may use `git@github.com:...` SSH URLs.
 
 ## Architecture
 
@@ -45,6 +48,6 @@ Browser → forum.umbraculum.dev (Cloudflare grey) → VPS :443
 
 | Artifact | Location |
 |----------|----------|
-| This repo on VPS | e.g. `/opt/umbraculum-hosting-forum` |
+| This repo on VPS | `/opt/umbraculum-hosting-forum` |
 | Discourse launcher | `/var/discourse` (not this repo) |
 | Redacted template | [`templates/app.yml.template`](templates/app.yml.template) |

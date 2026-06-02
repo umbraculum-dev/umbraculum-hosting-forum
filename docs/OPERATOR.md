@@ -9,29 +9,38 @@
 | Gate | Notes |
 |------|--------|
 | Cloudflare `umbraculum.dev` zone | Brochure/docs on Workers — forum is **A → VPS**, grey cloud |
-| Brevo SMTP + `forum@umbraculum.dev` | See §3.1; secrets in password manager ([secrets inventory](https://github.com/umbraculum-dev/umbraculum-dev/blob/master/docs/design/community-forum-secrets-inventory.md)) |
+| Brevo SMTP + `forum@umbraculum.dev` | See §4.1; secrets in password manager ([secrets inventory](https://github.com/umbraculum-dev/umbraculum-dev/blob/master/docs/design/community-forum-secrets-inventory.md)) |
 | Contabo VPS 10, Ubuntu 24.04, 75 GB NVMe | Do **not** co-host demo on this VPS |
-| This repo on VPS | `/opt/umbraculum-hosting-forum` — `git clone --recurse-submodules` |
+| Root SSH to the VPS | e.g. `ssh root@<vps-ip>` |
 
 ---
 
-## 2. Hardening (before `./discourse-setup`)
+## 2. First boot — install git, clone this repo, bootstrap
 
-As **root** on the VPS:
+A brand-new VPS has no git. Install git with `apt`, clone this repo (HTTPS needs no deploy key on the server), then run **`bin/bootstrap`** (Docker CE, Compose plugin, UFW, fail2ban, upgrades).
+
+As **root**:
 
 ```bash
+apt-get update && apt-get install -y git
+git clone --recurse-submodules https://github.com/umbraculum-dev/umbraculum-hosting-forum.git /opt/umbraculum-hosting-forum
 cd /opt/umbraculum-hosting-forum
-bin/pull
-bin/harden
+bin/bootstrap
 ```
 
 Optional later: `bin/harden --ssh-hardening` after key login works from two terminals.
 
-Details: [`docs/VPS-SECURITY.md`](VPS-SECURITY.md). SSL decision: [community-forum-ssl-strategy.md](https://github.com/umbraculum-dev/umbraculum-dev/blob/master/docs/design/community-forum-ssl-strategy.md).
+**Already cloned?** Skip the clone block; run `cd /opt/umbraculum-hosting-forum && bin/pull && bin/bootstrap`.
+
+Details: [`docs/VPS-SECURITY.md`](VPS-SECURITY.md). SSL: [community-forum-ssl-strategy.md](https://github.com/umbraculum-dev/umbraculum-dev/blob/master/docs/design/community-forum-ssl-strategy.md).
+
+`bin/harden` alone re-runs **security only** (no Docker install). Use `bin/bootstrap` if Docker or git tooling might be missing.
 
 ---
 
 ## 3. Cloudflare DNS
+
+Do this **before** `./discourse-setup` if you want Let's Encrypt on first install.
 
 | Type | Name | Content | Proxy |
 |------|------|---------|-------|
@@ -45,6 +54,8 @@ dig +short forum.umbraculum.dev A
 
 ## 4. Discourse install
 
+Requires **`bin/bootstrap`** finished (`docker compose version` works).
+
 ### 4.1 Brevo SMTP (before `./discourse-setup`)
 
 | Brevo field | Value |
@@ -55,10 +66,11 @@ dig +short forum.umbraculum.dev A
 | SMTP password | Brevo SMTP **key** |
 | From | **`forum@umbraculum.dev`** |
 
+Brevo “block unauthorized IPs for SMTP keys” is optional; leave off until the VPS outbound IP is listed under **Security → Authorized IPs**.
+
 ### 4.2 `./discourse-setup`
 
 ```bash
-apt-get update && apt-get install -y git
 git clone https://github.com/discourse/discourse_docker.git /var/discourse
 cd /var/discourse
 ./discourse-setup
@@ -103,4 +115,4 @@ Manual: test user registration, password reset email, default avatar (after §7 
 
 Execute [community-forum-runbook.md §6–§7](https://github.com/umbraculum-dev/umbraculum-dev/blob/master/docs/design/community-forum-runbook.md) in Discourse Admin (categories, pins, anti-verticality settings). Sign off in dev runbook §12.
 
-Ongoing ops: [`MAINTENANCE.md`](MAINTENANCE.md).
+Ongoing ops: [`MAINTENANCE.md`](MAINTENANCE.md). Updates: `bin/pull` on `/opt/umbraculum-hosting-forum`.

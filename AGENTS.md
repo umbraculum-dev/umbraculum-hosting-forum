@@ -5,7 +5,7 @@ VPS operations for **`forum.umbraculum.dev`** only.
 ## Scope
 
 - Discourse via official [discourse/discourse_docker](https://github.com/discourse/discourse_docker) at `/var/discourse` on the VPS.
-- Scripts and templates in **this repo**; shared hardening in submodule `common/` ([umbraculum-hosting-common](https://github.com/umbraculum-dev/umbraculum-hosting-common)).
+- Scripts and templates in **this repo**; shared bootstrap in submodule `common/` ([umbraculum-hosting-common](https://github.com/umbraculum-dev/umbraculum-hosting-common)).
 - **Do not** deploy Discourse from umbraculum-dev root `docker-compose.yml`.
 - **Do not** put demo stack (Traefik, demo compose) in this repo.
 
@@ -29,6 +29,7 @@ Full **apparatus** / **ci-parity** applies to **umbraculum-dev**, not this bash-
 | Command | Role |
 |---------|------|
 | `bin/pull` | Pull forum repo + `common/` submodule |
-| `bin/harden` | Run `common/scripts/vps-hardening-baseline.sh` as root |
+| `bin/bootstrap` | Prereqs (git, Docker CE, Compose) + security baseline — **fresh VPS** |
+| `bin/harden` | Security baseline only (UFW, fail2ban, upgrades) |
 
-Operator steps: [`docs/OPERATOR.md`](docs/OPERATOR.md).
+Fresh VPS: documented `apt install git` + `git clone` **before** any `bin/*` command. Operator steps: [`docs/OPERATOR.md`](docs/OPERATOR.md).
