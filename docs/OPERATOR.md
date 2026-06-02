@@ -32,6 +32,8 @@ Optional later: `bin/harden --ssh-hardening` after key login works from two term
 
 **Already cloned?** Skip the clone block; run `cd /opt/umbraculum-hosting-forum && bin/pull && bin/bootstrap`.
 
+**Submodule failed with `Permission denied (publickey)`?** The parent repo must use an **HTTPS** `common/` URL in `.gitmodules` (no GitHub deploy key on the VPS). Fix: `bin/pull` after the repo is updated, or run `git submodule sync && git submodule update --init --recursive` from `/opt/umbraculum-hosting-forum`.
+
 Details: [`docs/VPS-SECURITY.md`](VPS-SECURITY.md). SSL: [community-forum-ssl-strategy.md](https://github.com/umbraculum-dev/umbraculum-dev/blob/master/docs/design/community-forum-ssl-strategy.md).
 
 `bin/harden` alone re-runs **security only** (no Docker install). Use `bin/bootstrap` if Docker or git tooling might be missing.
