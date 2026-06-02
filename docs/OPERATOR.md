@@ -38,6 +38,8 @@ Details: [`docs/VPS-SECURITY.md`](VPS-SECURITY.md). SSL: [community-forum-ssl-st
 
 `bin/harden` alone re-runs **security only** (no Docker install). Use `bin/bootstrap` if Docker or git tooling might be missing.
 
+**Kernel reboot prompt?** After `bin/bootstrap`, Ubuntu may report a pending kernel upgrade (`6.8.0-*`). That is normal on a fresh Contabo image. Finish `./discourse-setup` first, then `reboot` and SSH back in before treating the host as done.
+
 ---
 
 ## 3. Cloudflare DNS
