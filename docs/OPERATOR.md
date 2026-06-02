@@ -1,0 +1,106 @@
+# Forum VPS operator guide (`forum.umbraculum.dev`)
+
+**Repo:** umbraculum-hosting-forum. **Governance** (categories, §7 settings): [umbraculum-dev community-forum-runbook §6–§7](https://github.com/umbraculum-dev/umbraculum-dev/blob/master/docs/design/community-forum-runbook.md).
+
+---
+
+## 1. Prerequisites
+
+| Gate | Notes |
+|------|--------|
+| Cloudflare `umbraculum.dev` zone | Brochure/docs on Workers — forum is **A → VPS**, grey cloud |
+| Brevo SMTP + `forum@umbraculum.dev` | See §3.1; secrets in password manager ([secrets inventory](https://github.com/umbraculum-dev/umbraculum-dev/blob/master/docs/design/community-forum-secrets-inventory.md)) |
+| Contabo VPS 10, Ubuntu 24.04, 75 GB NVMe | Do **not** co-host demo on this VPS |
+| This repo on VPS | `/opt/umbraculum-hosting-forum` — `git clone --recurse-submodules` |
+
+---
+
+## 2. Hardening (before `./discourse-setup`)
+
+As **root** on the VPS:
+
+```bash
+cd /opt/umbraculum-hosting-forum
+bin/pull
+bin/harden
+```
+
+Optional later: `bin/harden --ssh-hardening` after key login works from two terminals.
+
+Details: [`docs/VPS-SECURITY.md`](VPS-SECURITY.md). SSL decision: [community-forum-ssl-strategy.md](https://github.com/umbraculum-dev/umbraculum-dev/blob/master/docs/design/community-forum-ssl-strategy.md).
+
+---
+
+## 3. Cloudflare DNS
+
+| Type | Name | Content | Proxy |
+|------|------|---------|-------|
+| **A** | `forum` | Contabo VPS IPv4 | **DNS only** (grey) |
+
+```bash
+dig +short forum.umbraculum.dev A
+```
+
+---
+
+## 4. Discourse install
+
+### 4.1 Brevo SMTP (before `./discourse-setup`)
+
+| Brevo field | Value |
+|-------------|--------|
+| SMTP server | `smtp-relay.brevo.com` |
+| Port | `587` (or `2525`) |
+| SMTP login | Brevo SMTP login (usually maintainer Proton) |
+| SMTP password | Brevo SMTP **key** |
+| From | **`forum@umbraculum.dev`** |
+
+### 4.2 `./discourse-setup`
+
+```bash
+apt-get update && apt-get install -y git
+git clone https://github.com/discourse/discourse_docker.git /var/discourse
+cd /var/discourse
+./discourse-setup
+```
+
+| Prompt | Value |
+|--------|--------|
+| Hostname | `forum.umbraculum.dev` |
+| Admin email | `forum@umbraculum.dev` |
+| SMTP | Brevo values above |
+| Let's Encrypt | **Yes** (DNS must point here first) |
+
+Compare live `containers/app.yml` with [`templates/app.yml.template`](../templates/app.yml.template). After edits:
+
+```bash
+cd /var/discourse && ./launcher rebuild app
+```
+
+### 4.3 Admin → Email
+
+Set notification and contact email to `forum@umbraculum.dev`; disable email posting/replying (§7.3 in dev runbook). Send test email.
+
+### 4.4 Sync template
+
+After material `app.yml` changes on VPS, update `templates/app.yml.template` in this repo (placeholders only) and push.
+
+---
+
+## 5. Smoke tests
+
+```bash
+dig +short forum.umbraculum.dev A
+curl -sI https://forum.umbraculum.dev/ | head -5
+curl -so /dev/null -w '%{http_code}\n' https://forum.umbraculum.dev/srv/status
+```
+
+Manual: test user registration, password reset email, default avatar (after §7 in dev runbook).
+
+---
+
+## 6. Next: governance bootstrap
+
+Execute [community-forum-runbook.md §6–§7](https://github.com/umbraculum-dev/umbraculum-dev/blob/master/docs/design/community-forum-runbook.md) in Discourse Admin (categories, pins, anti-verticality settings). Sign off in dev runbook §12.
+
+Ongoing ops: [`MAINTENANCE.md`](MAINTENANCE.md).

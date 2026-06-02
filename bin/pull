@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Update this repo and the hosting-common submodule (run on VPS or laptop).
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+git pull --recurse-submodules "$@"
+git submodule update --init --recursive
